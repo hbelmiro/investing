@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { IrpfPage } from './IrpfPage'
 import * as client from '../api/client'
@@ -26,10 +26,11 @@ describe('IrpfPage', () => {
     vi.mocked(client.fetchBrIrpfData).mockResolvedValue(brData)
   })
 
-  it('renders year selector with current year selected by default', () => {
+  it('renders year selector with current year selected by default', async () => {
     render(<IrpfPage />)
     const select = screen.getByRole('combobox', { name: /ano/i })
     expect(select).toHaveValue(String(currentYear))
+    await act(async () => {})
   })
 
   it('renders year options fetched from API', async () => {
@@ -75,11 +76,12 @@ describe('IrpfPage', () => {
     })
   })
 
-  it('shows loading state while fetching', () => {
+  it('shows loading state while fetching', async () => {
     vi.mocked(client.fetchIrpfData).mockReturnValue(new Promise(() => {}))
     vi.mocked(client.fetchBrIrpfData).mockReturnValue(new Promise(() => {}))
     render(<IrpfPage />)
     expect(screen.getByText(/carregando/i)).toBeInTheDocument()
+    await act(async () => {})
   })
 
   it('shows error state on fetch failure', async () => {
