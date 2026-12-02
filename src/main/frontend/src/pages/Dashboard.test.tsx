@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Dashboard } from './Dashboard'
 import * as client from '../api/client'
@@ -47,10 +47,11 @@ describe('Dashboard', () => {
     expect(client.fetchStocks).toHaveBeenLastCalledWith('us', expect.any(AbortSignal))
   })
 
-  it('shows loading state while fetching', () => {
+  it('shows loading state while fetching', async () => {
     vi.mocked(client.fetchStocks).mockReturnValue(new Promise(() => {}))
     render(<Dashboard />)
     expect(screen.getByText(/carregando/i)).toBeInTheDocument()
+    await act(async () => {})
   })
 
   it('shows error state on fetch failure', async () => {
@@ -118,7 +119,7 @@ describe('Dashboard', () => {
       expect(brazilTab).toHaveFocus()
     })
 
-    it('maintains proper tabIndex values for accessibility', () => {
+    it('maintains proper tabIndex values for accessibility', async () => {
       render(<Dashboard />)
 
       const brazilTab = screen.getByRole('tab', { name: /brazil stocks/i })
@@ -128,6 +129,8 @@ describe('Dashboard', () => {
       expect(brazilTab).toHaveAttribute('tabIndex', '0')
       // Inactive tab should have tabIndex -1
       expect(usTab).toHaveAttribute('tabIndex', '-1')
+
+      await act(async () => {})
     })
 
     it('has proper ARIA attributes for accessibility', async () => {
@@ -156,12 +159,14 @@ describe('Dashboard', () => {
       expect(tabPanel).toHaveAttribute('tabIndex', '-1') // -1 when showing data table
     })
 
-    it('sets tab panel tabIndex based on content state', () => {
+    it('sets tab panel tabIndex based on content state', async () => {
       vi.mocked(client.fetchStocks).mockReturnValue(new Promise(() => {})) // Loading state
       render(<Dashboard />)
 
       const tabPanel = screen.getByRole('tabpanel')
       expect(tabPanel).toHaveAttribute('tabIndex', '0') // 0 during loading for keyboard access
+
+      await act(async () => {})
     })
   })
 })
